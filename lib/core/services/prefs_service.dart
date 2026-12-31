@@ -9,12 +9,20 @@ class PrefsService {
 
   static const String hasCompletedOnboardingKey = 'has_completed_onboarding';
   static const String themeModeKey = 'theme_mode';
+  static const String hasAcceptedAiPhotoConsentKey =
+      'has_accepted_ai_photo_consent';
 
   bool get hasCompletedOnboarding =>
       _prefs.getBool(hasCompletedOnboardingKey) ?? false;
 
   Future<bool> setHasCompletedOnboarding(bool value) =>
       _prefs.setBool(hasCompletedOnboardingKey, value);
+
+  bool get hasAcceptedAiPhotoConsent =>
+      _prefs.getBool(hasAcceptedAiPhotoConsentKey) ?? false;
+
+  Future<bool> setHasAcceptedAiPhotoConsent(bool value) =>
+      _prefs.setBool(hasAcceptedAiPhotoConsentKey, value);
 
   ThemeMode get themeMode {
     final stored = _prefs.getString(themeModeKey);
