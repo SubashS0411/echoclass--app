@@ -1,0 +1,258 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Phase 4 — Android Spark Plan, Text Only)
+// ===============================================================
+//
+// Collection: users/{uid}
+// Document ID: Firebase Auth UID
+// Fields:
+//   - name: string (required, 1..100 chars)
+//   - email: string (required, valid email, <= 254 chars)
+//   - avatarUrl: string (optional, http/https URL <= 1000 chars)
+//   - scanCount: int (required, >= 0, <= 1000000)
+//   - createdAt: timestamp (required, immutable on update)
+//   - updatedAt: timestamp (required)
+//
+// Subcollection: users/{uid}/scans/{scanId}
+// Document ID: auto-generated or client UUID (non-empty)
+// Fields:
+//   - name: string (required, 1..160 chars)
+//   - category: string (required, in ['Machines', 'Electronics', 'Plants', 'Science'])
+//   - subjectTag: string (optional, <= 60 chars)
+//   - confidenceLevel: string (required, in ['high', 'medium', 'low'])
+//   - localPhotoPath: string (required, 0..512 chars; device-local path only,
+//       never http/https/gs URLs because Firebase Storage is excluded on Spark)
+//   - beginnerExplanation: string (required, 1..4000 chars)
+//   - advancedExplanation: string (required, 1..4000 chars)
+//   - keySpecLabel: string (optional, <= 120 chars)
+//   - keySpecValue: string (optional, <= 240 chars)
+//   - alternatives: list<string> (required, <= 10 items, each <= 120 chars)
+//   - parts: list<map> (required, <= 12 items, each map has only {name, description})
+//   - uses: list<string> (required, <= 12 items, each <= 300 chars)
+//   - safetyNotes: list<string> (required, <= 12 items, each <= 400 chars)
+//   - analysisDurationMs: int (required, >= 0, <= 600000)
+//   - scannedAt: timestamp (required, immutable on update)
+//
+// Explicitly excluded until Phase 5 (Quiz):
+//   - masteryPct, overallMasteryPct, nextReviewAt, notesCount
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------
+    // Helper Functions
+    // ---------------------------------------------------------------
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 1000 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isOptionalValidUrl(data, field) {
+      return !(field in data) || data[field] == null || isValidUrl(data[field]);
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringItemAt(items, idx, maxLen) {
+      return items.size() <= idx ||
+        (items[idx] is string && items[idx].size() <= maxLen);
+    }
+
+    function isValidStringList(items, maxSize, maxItemLen) {
+      return items is list &&
+        items.size() <= maxSize &&
+        isValidStringItemAt(items, 0, maxItemLen) &&
+        isValidStringItemAt(items, 1, maxItemLen) &&
+        isValidStringItemAt(items, 2, maxItemLen) &&
+        isValidStringItemAt(items, 3, maxItemLen) &&
+        isValidStringItemAt(items, 4, maxItemLen) &&
+        isValidStringItemAt(items, 5, maxItemLen) &&
+        isValidStringItemAt(items, 6, maxItemLen) &&
+        isValidStringItemAt(items, 7, maxItemLen) &&
+        isValidStringItemAt(items, 8, maxItemLen) &&
+        isValidStringItemAt(items, 9, maxItemLen) &&
+        isValidStringItemAt(items, 10, maxItemLen) &&
+        isValidStringItemAt(items, 11, maxItemLen);
+    }
+
+    function isValidPartItemAt(items, idx) {
+      return items.size() <= idx || (
+        items[idx] is map &&
+        items[idx].keys().hasOnly(['name', 'description']) &&
+        items[idx].keys().hasAll(['name', 'description']) &&
+        isBoundedString(items[idx].name, 1, 120) &&
+        isBoundedString(items[idx].description, 1, 500)
+      );
+    }
+
+    function isValidPartsList(items) {
+      return items is list &&
+        items.size() <= 12 &&
+        isValidPartItemAt(items, 0) &&
+        isValidPartItemAt(items, 1) &&
+        isValidPartItemAt(items, 2) &&
+        isValidPartItemAt(items, 3) &&
+        isValidPartItemAt(items, 4) &&
+        isValidPartItemAt(items, 5) &&
+        isValidPartItemAt(items, 6) &&
+        isValidPartItemAt(items, 7) &&
+        isValidPartItemAt(items, 8) &&
+        isValidPartItemAt(items, 9) &&
+        isValidPartItemAt(items, 10) &&
+        isValidPartItemAt(items, 11);
+    }
+
+    function isLocalPhotoPathOnly(path) {
+      return path is string &&
+        path.size() <= 512 &&
+        !path.matches("^https?://.*") &&
+        !path.matches("^gs://.*");
+    }
+
+    // ---------------------------------------------------------------
+    // Domain Validators (called on BOTH create and update)
+    // ---------------------------------------------------------------
+
+    function isValidUser(data) {
+      let allowed = [
+        'name',
+        'email',
+        'avatarUrl',
+        'scanCount',
+        'createdAt',
+        'updatedAt'
+      ];
+      let required = ['name', 'email', 'scanCount', 'createdAt', 'updatedAt'];
+      return hasOnlyAllowedFields(data, allowed) &&
+        hasRequiredFields(data, required) &&
+        isBoundedString(data.name, 1, 100) &&
+        isValidEmail(data.email) &&
+        isOptionalValidUrl(data, 'avatarUrl') &&
+        data.scanCount is int &&
+        data.scanCount >= 0 &&
+        data.scanCount <= 1000000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidScan(data) {
+      let allowed = [
+        'name',
+        'category',
+        'subjectTag',
+        'confidenceLevel',
+        'localPhotoPath',
+        'beginnerExplanation',
+        'advancedExplanation',
+        'keySpecLabel',
+        'keySpecValue',
+        'alternatives',
+        'parts',
+        'uses',
+        'safetyNotes',
+        'analysisDurationMs',
+        'scannedAt'
+      ];
+      let required = [
+        'name',
+        'category',
+        'confidenceLevel',
+        'localPhotoPath',
+        'beginnerExplanation',
+        'advancedExplanation',
+        'alternatives',
+        'parts',
+        'uses',
+        'safetyNotes',
+        'analysisDurationMs',
+        'scannedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowed) &&
+        hasRequiredFields(data, required) &&
+        isBoundedString(data.name, 1, 160) &&
+        data.category in ['Machines', 'Electronics', 'Plants', 'Science'] &&
+        isOptionalString(data, 'subjectTag', 60) &&
+        data.confidenceLevel in ['high', 'medium', 'low'] &&
+        isLocalPhotoPathOnly(data.localPhotoPath) &&
+        isBoundedString(data.beginnerExplanation, 1, 4000) &&
+        isBoundedString(data.advancedExplanation, 1, 4000) &&
+        isOptionalString(data, 'keySpecLabel', 120) &&
+        isOptionalString(data, 'keySpecValue', 240) &&
+        isValidStringList(data.alternatives, 10, 120) &&
+        isValidPartsList(data.parts) &&
+        isValidStringList(data.uses, 12, 300) &&
+        isValidStringList(data.safetyNotes, 12, 400) &&
+        data.analysisDurationMs is int &&
+        data.analysisDurationMs >= 0 &&
+        data.analysisDurationMs <= 600000 &&
+        data.scannedAt is timestamp;
+    }
+
+    // ---------------------------------------------------------------
+    // Collections
+    // ---------------------------------------------------------------
+
+    match /users/{userId} {
+      // Contains PII (email) — strictly owner-only read & write.
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) &&
+        isValidUser(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isOwner(userId);
+
+      match /scans/{scanId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidScan(request.resource.data);
+        allow update: if isOwner(userId) &&
+          isValidScan(request.resource.data) &&
+          areImmutableFieldsUnchanged(['scannedAt']);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Default deny everything else.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

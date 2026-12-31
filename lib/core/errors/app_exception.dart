@@ -13,6 +13,10 @@ enum AppFailureKind {
   lowConfidence,
   serviceNotEnabled,
   appCheckFailed,
+  authCancelled,
+  authNotConfigured,
+  authFailed,
+  storageFailed,
   unknown,
 }
 
