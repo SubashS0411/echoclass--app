@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
-/// Minimal error fallback shown when Firebase, App Check, or local bootstrap fails.
-///
-/// Uses EchoClass palette values directly so Phase 1 does not pull in Phase 2
-/// theme modules early.
+import '../theme/app_colors.dart';
+import '../theme/app_radii.dart';
+import '../theme/app_shadows.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
+import 'echo_button.dart';
+
+/// Error fallback shown when Firebase, App Check, or local bootstrap fails.
 class BootstrapErrorApp extends StatelessWidget {
   const BootstrapErrorApp({
     super.key,
@@ -16,46 +22,53 @@ class BootstrapErrorApp extends StatelessWidget {
   final String? details;
   final VoidCallback onRetry;
 
-  static const Color _background = Color(0xFFF5F3FF);
-  static const Color _surface = Color(0xFFFFFFFF);
-  static const Color _onSurface = Color(0xFF14163A);
-  static const Color _outline = Color(0xFF5E6282);
-  static const Color _primary = Color(0xFF6C4CF1);
-  static const Color _error = Color(0xFFDC2626);
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'EchoClass',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _primary,
-          surface: _surface,
-        ),
-        scaffoldBackgroundColor: _background,
+      theme: AppTheme.lightTheme,
+      home: _BootstrapErrorBody(
+        message: message,
+        details: details,
+        onRetry: onRetry,
       ),
-      home: Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 390),
-                child: Container(
-                  padding: const EdgeInsets.all(32),
-                  decoration: BoxDecoration(
-                    color: _surface,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x246C4CF1),
-                        blurRadius: 32,
-                        offset: Offset(0, 12),
-                      ),
-                    ],
-                  ),
+    );
+  }
+}
+
+class _BootstrapErrorBody extends StatelessWidget {
+  const _BootstrapErrorBody({
+    required this.message,
+    required this.onRetry,
+    this.details,
+  });
+
+  final String message;
+  final String? details;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.echoColors;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppSpacing.maxPhoneWidth,
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: AppRadii.radiusLg,
+                  boxShadow: AppShadows.cardLight,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -63,66 +76,46 @@ class BootstrapErrorApp extends StatelessWidget {
                         width: 64,
                         height: 64,
                         decoration: BoxDecoration(
-                          color: _error.withValues(alpha: 0.1),
+                          color: colors.error.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
-                          Icons.error_outline,
+                        child: Icon(
+                          Symbols.error,
                           size: 32,
-                          color: _error,
+                          color: colors.error,
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      const Text(
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
                         "Couldn't start EchoClass",
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: _onSurface,
-                        ),
+                        style: AppTypography.headlineMd(color: colors.onSurface),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
                         message,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          height: 1.45,
-                          color: _outline,
-                        ),
+                        style: AppTypography.bodyMd(color: colors.outline),
                       ),
                       if (details != null && details!.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.md),
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(AppSpacing.sm + 4),
                           decoration: BoxDecoration(
-                            color: _background,
-                            borderRadius: BorderRadius.circular(16),
+                            color: colors.background,
+                            borderRadius: AppRadii.radiusMd,
                           ),
                           child: SelectableText(
                             details!,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: _onSurface,
-                            ),
+                            style: AppTypography.bodySm(color: colors.onSurface),
                           ),
                         ),
                       ],
-                      const SizedBox(height: 24),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: onRetry,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: _primary,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size.fromHeight(48),
-                            shape: const StadiumBorder(),
-                          ),
-                          child: const Text('Retry'),
-                        ),
+                      const SizedBox(height: AppSpacing.lg),
+                      EchoButton(
+                        label: 'Retry',
+                        onPressed: onRetry,
                       ),
                     ],
                   ),

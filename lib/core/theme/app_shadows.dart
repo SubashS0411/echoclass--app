@@ -75,5 +75,49 @@ abstract final class AppShadows {
     ),
   ];
 
+  static const List<BoxShadow> buttonPrimaryLight = [
+    BoxShadow(
+      color: Color(0x666C4CF1), // rgba(108, 76, 241, 0.4)
+      blurRadius: 24,
+      spreadRadius: -8,
+      offset: Offset(0, 10),
+    ),
+  ];
+
+  static const List<BoxShadow> buttonSecondaryLight = [
+    BoxShadow(
+      color: Color(0x5214163A), // rgba(20, 22, 58, 0.32)
+      blurRadius: 24,
+      spreadRadius: -8,
+      offset: Offset(0, 10),
+    ),
+  ];
+
+  static const List<BoxShadow> glassButtonLight = [
+    BoxShadow(
+      color: Color(0x4014163A), // rgba(20, 22, 58, 0.25)
+      blurRadius: 20,
+      spreadRadius: -6,
+      offset: Offset(0, 8),
+    ),
+  ];
+
+  static const List<BoxShadow> bottomSheetLight = [
+    BoxShadow(
+      color: Color(0x3314163A), // rgba(20, 22, 58, 0.2)
+      blurRadius: 36,
+      spreadRadius: -10,
+      offset: Offset(0, -12),
+    ),
+  ];
+
+  static const List<BoxShadow> scanLineGlow = [
+    BoxShadow(
+      color: Color(0xA622D3EE), // rgba(34, 211, 238, 0.65)
+      blurRadius: 16,
+      spreadRadius: 4,
+    ),
+  ];
+
   static const List<BoxShadow> none = [];
 }

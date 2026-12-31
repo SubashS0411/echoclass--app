@@ -81,7 +81,10 @@ Future<void> _startApp() async {
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
         ],
-        child: EchoClassApp(appCheckStatus: appCheckStatus),
+        child: EchoClassApp(
+          appCheckStatus: appCheckStatus,
+          initialLocation: kDebugMode ? '/preview' : '/',
+        ),
       ),
     );
   } catch (e, stack) {

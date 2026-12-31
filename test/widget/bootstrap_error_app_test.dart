@@ -1,4 +1,5 @@
 import 'package:echoclass/core/widgets/bootstrap_error_app.dart';
+import 'package:echoclass/core/widgets/echo_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,7 +24,7 @@ void main() {
     );
     expect(find.text('Missing google-services.json'), findsOneWidget);
 
-    final retryFinder = find.widgetWithText(FilledButton, 'Retry');
+    final retryFinder = find.widgetWithText(EchoButton, 'Retry');
     expect(retryFinder, findsOneWidget);
     expect(tester.getSize(retryFinder).height, greaterThanOrEqualTo(48));
 

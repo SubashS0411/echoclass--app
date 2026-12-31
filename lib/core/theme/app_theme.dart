@@ -30,6 +30,13 @@ abstract final class AppTheme {
         AppColors.lightOnBackground,
         AppColors.lightOutline,
       ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.lightSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        showDragHandle: false,
+      ),
       extensions: const [EchoColors.light],
     );
   }
@@ -58,6 +65,13 @@ abstract final class AppTheme {
       textTheme: AppTypography.buildTextTheme(
         AppColors.darkOnBackground,
         AppColors.darkOutline,
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.darkSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        showDragHandle: false,
       ),
       extensions: const [EchoColors.dark],
     );
