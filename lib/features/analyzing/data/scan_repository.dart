@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
@@ -49,13 +50,24 @@ class ScanRepository {
       }
 
       final bytes = await _localPhotoStore.readBytes(localPhotoPath);
+      if (kDebugMode) {
+        debugPrint(
+          '[EchoClass.Scan] Sending photo bytes=${bytes.length} path=$localPhotoPath hint=$hintName',
+        );
+      }
       return await _visionService.analyzeImage(
         jpegBytes: bytes,
         localPhotoPath: localPhotoPath,
         hintName: hintName,
       );
     } catch (error) {
-      throw FailureMapper.map(error);
+      final mapped = FailureMapper.map(error);
+      if (kDebugMode) {
+        debugPrint(
+          '[EchoClass.Scan] Failed kind=${mapped.kind} rawType=${error.runtimeType} raw=$error',
+        );
+      }
+      throw mapped;
     }
   }
 }

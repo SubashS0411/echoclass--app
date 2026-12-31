@@ -56,17 +56,21 @@ Future<void> _startApp() async {
 
     var appCheckStatus = 'Activated';
     if (kDebugMode) {
+      final sw = Stopwatch()..start();
       try {
         final token = await FirebaseAppCheck.instance.getToken();
+        sw.stop();
         appCheckStatus = token == null ? 'Pending token' : 'Token ready';
-        developer.log(
-          'App Check debug activation succeeded (token received: ${token != null}). '
-          'If unverified, register the debug secret printed in Android logcat '
-          'under Firebase Console > App Check > Manage debug tokens.',
-          name: 'EchoClass.AppCheck',
+        debugPrint(
+          '[EchoClass.AppCheck] getToken done in ${sw.elapsedMilliseconds}ms '
+          '(received=${token != null})',
         );
       } catch (e, stack) {
+        sw.stop();
         appCheckStatus = 'Debug token not yet registered';
+        debugPrint(
+          '[EchoClass.AppCheck] getToken failed in ${sw.elapsedMilliseconds}ms: $e',
+        );
         developer.log(
           'App Check activated, awaiting registered debug token: $e',
           name: 'EchoClass.AppCheck',

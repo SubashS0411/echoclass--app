@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:developer' as developer;
-import 'dart:typed_data';
 
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../core/constants/ai_models.dart';
 import '../../../core/errors/app_exception.dart';
@@ -47,6 +47,13 @@ class GeminiVisionService implements VisionAnalysisService {
     ]);
 
     final stopwatch = Stopwatch()..start();
+    if (kDebugMode) {
+      debugPrint(
+        '[EchoClass.AI] START model=${AiModels.geminiModel} '
+        'bytes=${jpegBytes.length} timeout=${AiModels.visionTimeout.inSeconds}s '
+        'hint=${hintName != null}',
+      );
+    }
     try {
       final response = await model
           .generateContent([content])
@@ -54,6 +61,13 @@ class GeminiVisionService implements VisionAnalysisService {
       stopwatch.stop();
 
       final elapsedMs = stopwatch.elapsedMilliseconds;
+      if (kDebugMode) {
+        debugPrint(
+          '[EchoClass.AI] OK elapsed=${elapsedMs}ms '
+          'model=${AiModels.geminiModel} bytes=${jpegBytes.length} '
+          'textLen=${response.text?.length ?? 0}',
+        );
+      }
       developer.log(
         'Gemini vision analysis completed in ${elapsedMs}ms '
         '(model=${AiModels.geminiModel}, bytes=${jpegBytes.length}, '
@@ -79,11 +93,17 @@ class GeminiVisionService implements VisionAnalysisService {
         localPhotoPath: localPhotoPath,
         analysisDurationMs: elapsedMs,
       );
-    } catch (_) {
+    } catch (error) {
       stopwatch.stop();
+      if (kDebugMode) {
+        debugPrint(
+          '[EchoClass.AI] ERROR elapsed=${stopwatch.elapsedMilliseconds}ms '
+          'type=${error.runtimeType} error=$error',
+        );
+      }
       developer.log(
         'Gemini vision analysis failed after ${stopwatch.elapsedMilliseconds}ms '
-        '(model=${AiModels.geminiModel})',
+        '(model=${AiModels.geminiModel}): $error',
         name: 'EchoClass.AI',
       );
       rethrow;
