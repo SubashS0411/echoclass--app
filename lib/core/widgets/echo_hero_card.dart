@@ -53,12 +53,16 @@ class EchoHeroCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
-          Text(
-            badgeLabel,
-            style: AppTypography.labelSm(
-              color: colors.isDark
-                  ? AppColors.darkOnBackground
-                  : AppColors.lightOnSurface,
+          Flexible(
+            child: Text(
+              badgeLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.labelSm(
+                color: colors.isDark
+                    ? AppColors.darkOnBackground
+                    : AppColors.lightOnSurface,
+              ),
             ),
           ),
         ],

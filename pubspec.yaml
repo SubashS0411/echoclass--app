@@ -68,6 +68,7 @@ flutter:
 
   assets:
     - assets/images/motor_3d_lavender.jpg
+    - assets/fonts/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

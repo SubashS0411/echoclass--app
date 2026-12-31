@@ -293,10 +293,15 @@ class _RecentScansSection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Recent scans',
-              style: AppTypography.headlineSm(color: colors.onBackground),
+            Expanded(
+              child: Text(
+                'Recent scans',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.headlineSm(color: colors.onBackground),
+              ),
             ),
+            const SizedBox(width: AppSpacing.sm),
             TextButton(
               onPressed: onSeeAllTap,
               style: TextButton.styleFrom(

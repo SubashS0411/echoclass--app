@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 
 /// Test-only Stitch fixture data. Never import this from `lib/`.
 abstract final class DashboardFixtures {
-  static FileImage _img(String filename) =>
-      FileImage(File('test/fixtures/images/$filename'));
+  static MemoryImage _img(String filename) =>
+      MemoryImage(File('test/fixtures/images/$filename').readAsBytesSync());
 
   static DashboardUser stitchUser() => DashboardUser(
         displayName: 'Aarav Sharma',

@@ -14,20 +14,17 @@ import '../fixtures/dashboard_fixtures.dart';
 Future<void> _loadTestFonts() async {
   GoogleFonts.config.allowRuntimeFetching = false;
 
-  final jakartaBytes = await File(
-    'test/fixtures/fonts/PlusJakartaSans-Regular.ttf',
-  ).readAsBytes();
-  for (final weight in [
-    FontWeight.w400,
-    FontWeight.w600,
-    FontWeight.w700,
-  ]) {
-    final family = GoogleFonts.plusJakartaSans(fontWeight: weight).fontFamily;
-    if (family != null) {
-      final loader = FontLoader(family)
-        ..addFont(Future.value(ByteData.sublistView(jakartaBytes)));
-      await loader.load();
-    }
+  // Load static Plus Jakarta Sans weights directly from bundled assets/fonts/.
+  final families = {
+    'PlusJakartaSans-Regular': 'assets/fonts/PlusJakartaSans-Regular.ttf',
+    'PlusJakartaSans-SemiBold': 'assets/fonts/PlusJakartaSans-SemiBold.ttf',
+    'PlusJakartaSans-Bold': 'assets/fonts/PlusJakartaSans-Bold.ttf',
+  };
+  for (final entry in families.entries) {
+    final bytes = await File(entry.value).readAsBytes();
+    final loader = FontLoader(entry.key)
+      ..addFont(Future.value(ByteData.sublistView(bytes)));
+    await loader.load();
   }
 
   final symbolsPath =
@@ -76,44 +73,44 @@ void main() {
       ),
     );
 
-    // Precache local FileImage fixtures so golden PNGs show real thumbnails.
-    await tester.runAsync(() async {
-      final ctx = tester.element(find.byType(HomeScreen));
-      if (user.avatarProvider != null) {
-        await precacheImage(user.avatarProvider!, ctx);
-      }
-      for (final scan in scans) {
-        if (scan.imageProvider != null) {
-          await precacheImage(scan.imageProvider!, ctx);
-        }
-      }
-    });
-
-    // Keep all 4 recent scans visible (real filter hides non-Machines cards).
+    // Give MemoryImage decoders a few real frames to complete.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pumpAndSettle();
   }
 
   testWidgets('Home Light golden (390x970)', (tester) async {
-    await pumpFixtureHome(
-      tester,
-      theme: AppTheme.lightTheme,
-      size: const Size(390, 970),
-    );
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/home_light_390x970.png'),
-    );
+    debugDisableShadows = false;
+    try {
+      await pumpFixtureHome(
+        tester,
+        theme: AppTheme.lightTheme,
+        size: const Size(390, 970),
+      );
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/home_light_390x970.png'),
+      );
+    } finally {
+      debugDisableShadows = true;
+    }
   });
 
   testWidgets('Home Dark golden (390x976)', (tester) async {
-    await pumpFixtureHome(
-      tester,
-      theme: AppTheme.darkTheme,
-      size: const Size(390, 976),
-    );
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/home_dark_390x976.png'),
-    );
+    debugDisableShadows = false;
+    try {
+      await pumpFixtureHome(
+        tester,
+        theme: AppTheme.darkTheme,
+        size: const Size(390, 976),
+      );
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/home_dark_390x976.png'),
+      );
+    } finally {
+      debugDisableShadows = true;
+    }
   });
 }

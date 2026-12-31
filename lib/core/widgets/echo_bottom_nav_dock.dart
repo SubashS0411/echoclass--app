@@ -28,7 +28,8 @@ class EchoBottomNavDock extends StatelessWidget {
   final VoidCallback onScanPressed;
 
   static const double _fabSize = 56;
-  static const double _fabRise = 22;
+  static const double _fabRise = 20;
+  static const double _dockHeight = 60;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +55,7 @@ class EchoBottomNavDock extends StatelessWidget {
         heightFactor: 1,
         child: SizedBox(
           width: dockWidth,
-          height: 56 + _fabRise,
+          height: _dockHeight + _fabRise,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.bottomCenter,
@@ -62,7 +63,7 @@ class EchoBottomNavDock extends StatelessWidget {
               // Pill bar container
               Container(
                 width: dockWidth,
-                height: 56,
+                height: _dockHeight,
                 padding: EdgeInsets.symmetric(
                   horizontal: horizontalPadding,
                   vertical: AppSpacing.xs,
