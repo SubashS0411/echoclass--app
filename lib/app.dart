@@ -4,18 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/providers/firebase_providers.dart';
+import 'core/router/app_routes.dart';
 import 'core/theme/app_theme.dart';
+import 'features/analyzing/presentation/analyzing_screen.dart';
+import 'features/camera/presentation/camera_screen.dart';
 import 'features/dev_preview/presentation/component_preview_screen.dart';
 import 'features/home/presentation/home_screen.dart';
+import 'features/result/presentation/result_screen.dart';
 
 /// Root EchoClass app widget.
 ///
-/// Serves the Dashboard at `/` and a debug-only Phase 2 showcase at `/preview`.
+/// Opens on `/camera` for Phase 3 end-to-end testing. `/home` remains wired
+/// for existing dashboard tests, and `/preview` stays debug-only.
 class EchoClassApp extends ConsumerStatefulWidget {
   const EchoClassApp({
     super.key,
     this.appCheckStatus = 'Activated',
-    this.initialLocation = '/',
+    this.initialLocation = AppRoutes.camera,
   });
 
   final String appCheckStatus;
@@ -35,12 +40,24 @@ class _EchoClassAppState extends ConsumerState<EchoClassApp> {
       initialLocation: widget.initialLocation,
       routes: [
         GoRoute(
-          path: '/',
+          path: AppRoutes.camera,
+          builder: (context, state) => const CameraScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.analyzing,
+          builder: (context, state) => const AnalyzingScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.result,
+          builder: (context, state) => const ResultScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.home,
           builder: (context, state) => const HomeScreen(),
         ),
         if (kDebugMode)
           GoRoute(
-            path: '/preview',
+            path: AppRoutes.preview,
             builder: (context, state) => const ComponentPreviewScreen(),
           ),
       ],

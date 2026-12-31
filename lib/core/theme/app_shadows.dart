@@ -119,5 +119,23 @@ abstract final class AppShadows {
     ),
   ];
 
+  static const List<BoxShadow> shutterLight = [
+    BoxShadow(
+      color: Color(0x736C4CF1), // rgba(108, 76, 241, 0.45)
+      blurRadius: 32,
+      spreadRadius: -6,
+      offset: Offset(0, 12),
+    ),
+  ];
+
+  static const List<BoxShadow> analyzingImageLight = [
+    BoxShadow(
+      color: Color(0x476C4CF1), // rgba(108, 76, 241, 0.28)
+      blurRadius: 40,
+      spreadRadius: -12,
+      offset: Offset(0, 18),
+    ),
+  ];
+
   static const List<BoxShadow> none = [];
 }

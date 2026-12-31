@@ -1,19 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../models/confidence_level.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_radii.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 
-/// Qualitative match confidence required by AI rules (never a percentage).
-enum ConfidenceLevel {
-  high('High'),
-  medium('Medium'),
-  low('Low');
-
-  const ConfidenceLevel(this.label);
-  final String label;
-}
+export '../models/confidence_level.dart';
 
 /// Pill badge displaying `High`, `Medium`, or `Low` match confidence.
 ///

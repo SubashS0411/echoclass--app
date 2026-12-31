@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/providers/firebase_providers.dart';
+import 'core/router/app_routes.dart';
 import 'core/widgets/bootstrap_error_app.dart';
 
 void main() {
@@ -83,7 +84,7 @@ Future<void> _startApp() async {
         ],
         child: EchoClassApp(
           appCheckStatus: appCheckStatus,
-          initialLocation: kDebugMode ? '/preview' : '/',
+          initialLocation: AppRoutes.camera,
         ),
       ),
     );
